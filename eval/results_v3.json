@@ -2,10 +2,10 @@
   "summary": {
     "prompt": "v3",
     "passed": "10/10",
-    "avg_latency_seconds": 2.83,
-    "avg_input_tokens": 3709,
-    "avg_output_tokens": 888,
-    "avg_cost_usd": 0.001855,
+    "avg_latency_seconds": 2.51,
+    "avg_input_tokens": 3926,
+    "avg_output_tokens": 834,
+    "avg_cost_usd": 0.001888,
     "total_repairs": 7,
     "models_used": [
       "openai/gpt-oss-120b"
@@ -19,7 +19,7 @@
       "response": {
         "question": "What stage was Patient A's chronic kidney disease in September 2026, and what was the eGFR?",
         "status": "answered",
-        "answer": "In September 2026 Patient A\u2019s chronic kidney disease was stage 3b [note_patient_a_september#3], and the eGFR was 38\u202fmL/min/1.73\u202fm\u00b2 [note_patient_a_september#2].",
+        "answer": "In September 2026, Patient A's chronic kidney disease was stage 3b [note_patient_a_september#3] and the eGFR was 38 [note_patient_a_september#2].",
         "citations": [
           {
             "chunk_id": "note_patient_a_september#3",
@@ -40,10 +40,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 3,
-          "input_tokens": 3453,
-          "output_tokens": 788,
-          "cost_usd": 0.001699,
-          "latency_seconds": 2.8,
+          "input_tokens": 3442,
+          "output_tokens": 782,
+          "cost_usd": 0.001691,
+          "latency_seconds": 2.35,
           "repairs": 1,
           "best_similarity": 0.804
         }
@@ -56,7 +56,7 @@
       "response": {
         "question": "How did Patient A's kidney disease stage change during 2026?",
         "status": "answered",
-        "answer": "Patient A\u2019s chronic kidney disease was documented as stage\u202f3a in the March\u202f12,\u202f2026 primary care visit [note_patient_a_march#3] and was documented as having progressed to stage\u202f3b by the September\u202f18,\u202f2026 nephrology visit [note_patient_a_september#3].",
+        "answer": "Patient A\u2019s chronic kidney disease was documented as stage\u202f3a in the March\u202f12,\u202f2026 primary\u2011care visit [note_patient_a_march#3], and was documented as having progressed to stage\u202f3b in the September\u202f18,\u202f2026 nephrology visit [note_patient_a_september#3].",
         "citations": [
           {
             "chunk_id": "note_patient_a_march#3",
@@ -77,10 +77,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 3,
-          "input_tokens": 3723,
-          "output_tokens": 1189,
-          "cost_usd": 0.002073,
-          "latency_seconds": 2.34,
+          "input_tokens": 3725,
+          "output_tokens": 920,
+          "cost_usd": 0.001882,
+          "latency_seconds": 2.45,
           "repairs": 1,
           "best_similarity": 0.773
         }
@@ -93,11 +93,11 @@
       "response": {
         "question": "Which ICD-10 codes are supported for Patient B's confirmed heart condition?",
         "status": "answered",
-        "answer": "ICD-10 code I50.22 for chronic systolic (congestive) heart failure [note_patient_b_cardiology#3].",
+        "answer": "I50.22 [note_patient_b_cardiology#3]",
         "citations": [
           {
             "chunk_id": "note_patient_b_cardiology#3",
-            "quote": "1. Chronic systolic heart failure, stable. Continue carvedilol 12.5 mg twice daily and furosemide 20 mg daily."
+            "quote": "1. Chronic systolic heart failure, stable. Continue carvedilol 12.5 mg twice daily and furosemide 20 mg daily. Repeat echocardiogram in six months."
           }
         ],
         "icd10_codes": [
@@ -133,10 +133,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 4,
-          "input_tokens": 5054,
-          "output_tokens": 1071,
-          "cost_usd": 0.002428,
-          "latency_seconds": 3.26,
+          "input_tokens": 5559,
+          "output_tokens": 1041,
+          "cost_usd": 0.002574,
+          "latency_seconds": 3.46,
           "repairs": 1,
           "best_similarity": 0.725
         }
@@ -153,7 +153,7 @@
         "citations": [
           {
             "chunk_id": "note_patient_a_march#3",
-            "quote": "2. Chronic kidney disease stage 3a. eGFR stable. Avoid NSAIDs. Refer to nephrology."
+            "quote": "Chronic kidney disease stage 3a. eGFR stable. Avoid NSAIDs. Refer to nephrology."
           }
         ],
         "icd10_codes": [
@@ -197,10 +197,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 4,
-          "input_tokens": 4764,
-          "output_tokens": 980,
-          "cost_usd": 0.002268,
-          "latency_seconds": 3.16,
+          "input_tokens": 4726,
+          "output_tokens": 891,
+          "cost_usd": 0.002192,
+          "latency_seconds": 2.85,
           "repairs": 1,
           "best_similarity": 0.76
         }
@@ -213,7 +213,7 @@
       "response": {
         "question": "Does Patient B have a confirmed diagnosis of sleep apnea?",
         "status": "answered",
-        "answer": "Patient B does not have a confirmed diagnosis of sleep apnea; the note records it as possible and states the diagnosis is not confirmed [note_patient_b_cardiology#3]. According to policy, possible diagnoses should not be coded as confirmed [policy_diagnosis_certainty#1].",
+        "answer": "Patient B does not have a confirmed diagnosis of sleep apnea; the note records it as possible and not confirmed [note_patient_b_cardiology#3]. According to policy, diagnoses described as possible are not considered confirmed [policy_diagnosis_certainty#1].",
         "citations": [
           {
             "chunk_id": "note_patient_b_cardiology#3",
@@ -221,7 +221,7 @@
           },
           {
             "chunk_id": "policy_diagnosis_certainty#1",
-            "quote": "For outpatient visits, do not code a diagnosis described as possible, probable, suspected, likely, or rule out."
+            "quote": "For outpatient visits, do not code a diagnosis described as possible, probable, suspected, likely, or rule out. Code the sign, symptom, or reason for the visit instead."
           }
         ],
         "icd10_codes": [],
@@ -234,10 +234,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 3,
-          "input_tokens": 3477,
-          "output_tokens": 740,
-          "cost_usd": 0.001673,
-          "latency_seconds": 3.52,
+          "input_tokens": 4766,
+          "output_tokens": 796,
+          "cost_usd": 0.002138,
+          "latency_seconds": 2.04,
           "repairs": 1,
           "best_similarity": 0.754
         }
@@ -250,7 +250,7 @@
       "response": {
         "question": "List the ICD-10 codes for Patient C's active conditions.",
         "status": "answered",
-        "answer": "The active pulmonary condition is chronic obstructive pulmonary disease, which is coded as J44.9 (Chronic obstructive pulmonary disease, unspecified) [note_patient_c_pulmonary#2].",
+        "answer": "J44.9 \u2013 Chronic obstructive pulmonary disease, unspecified [note_patient_c_pulmonary#2]",
         "citations": [
           {
             "chunk_id": "note_patient_c_pulmonary#2",
@@ -294,10 +294,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 4,
-          "input_tokens": 4148,
-          "output_tokens": 1302,
-          "cost_usd": 0.002293,
-          "latency_seconds": 3.92,
+          "input_tokens": 4131,
+          "output_tokens": 1292,
+          "cost_usd": 0.002281,
+          "latency_seconds": 3.67,
           "repairs": 1,
           "best_similarity": 0.694
         }
@@ -310,7 +310,7 @@
       "response": {
         "question": "Can an audio-only phone visit be used for risk adjustment?",
         "status": "answered",
-        "answer": "No, an audio\u2011only phone visit cannot be used for risk adjustment [policy_telehealth#1].",
+        "answer": "No. Audio\u2011only telephone visits are not accepted for risk adjustment [policy_telehealth#1].",
         "citations": [
           {
             "chunk_id": "policy_telehealth#1",
@@ -327,10 +327,10 @@
           "model": "openai/gpt-oss-120b",
           "prompt_version": "v3",
           "llm_calls": 3,
-          "input_tokens": 3031,
-          "output_tokens": 535,
-          "cost_usd": 0.00138,
-          "latency_seconds": 2.03,
+          "input_tokens": 3030,
+          "output_tokens": 553,
+          "cost_usd": 0.001393,
+          "latency_seconds": 1.72,
           "repairs": 1,
           "best_similarity": 0.83
         }
@@ -347,11 +347,14 @@
         "citations": [],
         "icd10_codes": [],
         "confidence": "low",
-        "missing_information": [],
+        "missing_information": [
+          "Hemoglobin A1c value not provided in the notes"
+        ],
         "needs_human_review": true,
         "review_reasons": [
           "Status is 'refused'.",
-          "Confidence is low."
+          "Confidence is low.",
+          "Some information is missing."
         ],
         "tool_calls": [],
         "metrics": {
@@ -359,9 +362,9 @@
           "prompt_version": "v3",
           "llm_calls": 2,
           "input_tokens": 2025,
-          "output_tokens": 498,
-          "cost_usd": 0.001022,
-          "latency_seconds": 1.63,
+          "output_tokens": 400,
+          "cost_usd": 0.000952,
+          "latency_seconds": 1.52,
           "repairs": 0,
           "best_similarity": 0.722
         }
