@@ -1,6 +1,7 @@
 """The full flow: clean -> search -> tool -> answer -> check -> JSON."""
 import json
 import re
+import sys
 import time
 
 from pydantic import ValidationError
@@ -149,6 +150,7 @@ class Service:
                     item.description = names[item.code]
                 return answer
             state.setdefault("problems", []).extend(problems)
+            print("  Repair needed:", problems, file=sys.stderr)
             # Repair: show the model its own reply and exactly what was wrong with it.
             messages = first + [
                 {"role": "assistant", "content": raw or "(no valid reply)"},
