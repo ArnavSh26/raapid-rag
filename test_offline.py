@@ -126,6 +126,21 @@ def test_cut_off_json_is_repaired():
     assert r.status == "answered" and r.metrics.repairs == 1
 
 
+def test_special_brackets_and_lists_are_accepted():
+    for style in ("\u3010{}\u3011", "[{}, {}]"):
+        ref = style.replace("{}", "note_patient_b_cardiology#3")
+        r, _ = run(text("NO_TOOL"), answer(answer=f"Chronic systolic heart failure {ref}."))
+        assert r.status == "answered" and r.metrics.repairs == 0
+
+
+def test_code_missing_from_list_is_repaired():
+    words = "The code is I50.22 [note_patient_b_cardiology#3]."
+    code = [{"code": "I50.22", "description": "x"}]
+    r, _ = run(tool("chronic systolic heart failure"), text("DONE"),
+               answer(answer=words), answer(answer=words, icd10_codes=code))
+    assert r.metrics.repairs == 1 and r.icd10_codes
+
+
 def test_unexpected_field_is_rejected():
     r, _ = run(text("NO_TOOL"), answer(extra_field="surprise"), answer())
     assert r.metrics.repairs == 1

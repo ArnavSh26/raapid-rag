@@ -1,8 +1,9 @@
 """Run the test questions and score the service.
 
 python evaluate.py --retrieval-only    checks search only: free, no API key needed
-python evaluate.py                     full test of prompt v2 (about 25 LLM calls)
-python evaluate.py --prompt v1         same test with the old prompt, to compare
+python evaluate.py                     full test of the newest prompt (about 25 LLM calls)
+python evaluate.py --prompt v1         same test with an old prompt, to compare
+python evaluate.py --holdout           3 extra questions that were NOT used to improve the prompt
 """
 import argparse
 import json
@@ -62,11 +63,13 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--retrieval-only", action="store_true")
-    parser.add_argument("--prompt", choices=["v1", "v2"], default="v2")
+    parser.add_argument("--prompt", choices=["v1", "v2", "v3"], default="v3")
+    parser.add_argument("--holdout", action="store_true")
     parser.add_argument("--pause", type=float, default=25,
                         help="seconds between questions, to stay under the free rate limit")
     args = parser.parse_args()
-    questions = json.loads(config.EVAL_FILE.read_text(encoding="utf-8"))
+    file = config.EVAL_FILE.with_name("holdout.json") if args.holdout else config.EVAL_FILE
+    questions = json.loads(file.read_text(encoding="utf-8"))
     retriever = Retriever(load_chunks())
     if args.retrieval_only:
         return test_retrieval(questions, retriever)
@@ -95,7 +98,7 @@ def main():
         "models_used": sorted({x["model"] for x in m}),
     }
     print("\n" + json.dumps(summary, indent=2))
-    out = config.EVAL_FILE.parent / f"results_{args.prompt}.json"
+    out = config.EVAL_FILE.parent / f"results_{args.prompt}{'_holdout' if args.holdout else ''}.json"
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2), encoding="utf-8")
     print(f"Saved {out}")
 

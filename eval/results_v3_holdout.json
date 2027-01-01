@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "prompt": "v3",
+    "passed": "2/3",
+    "avg_latency_seconds": 2.29,
+    "avg_input_tokens": 3324,
+    "avg_output_tokens": 767,
+    "avg_cost_usd": 0.001641,
+    "total_repairs": 2,
+    "models_used": [
+      "openai/gpt-oss-120b"
+    ]
+  },
+  "rows": [
+    {
+      "id": "holdout_diabetes_code",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What ICD-10 code fits the type of diabetes documented for Patient A in March 2026?",
+        "status": "answered",
+        "answer": "The appropriate ICD\u201110 code is E11.22 \u2013 Type 2 diabetes mellitus with diabetic chronic kidney disease [note_patient_a_march#3].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_a_march#3",
+            "quote": "1. Type 2 diabetes mellitus with diabetic chronic kidney disease. A1c above goal. Increase metformin to 1000 mg twice daily. Recheck A1c in three months."
+          }
+        ],
+        "icd10_codes": [
+          {
+            "code": "E11.22",
+            "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+          }
+        ],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Suggested codes must be confirmed by a certified coder."
+        ],
+        "tool_calls": [
+          {
+            "name": "lookup_icd10",
+            "arguments": {
+              "condition": "type 2 diabetes mellitus"
+            },
+            "result": {
+              "condition": "type 2 diabetes mellitus",
+              "matches": [
+                {
+                  "code": "E11.9",
+                  "description": "Type 2 diabetes mellitus without complications"
+                },
+                {
+                  "code": "E11.22",
+                  "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+                }
+              ]
+            }
+          }
+        ],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 4,
+          "input_tokens": 4803,
+          "output_tokens": 1111,
+          "cost_usd": 0.002374,
+          "latency_seconds": 3.64,
+          "repairs": 1,
+          "best_similarity": 0.7
+        }
+      }
+    },
+    {
+      "id": "holdout_metformin_change",
+      "passed": false,
+      "failures": [
+        "answer is missing '500 mg'"
+      ],
+      "response": {
+        "question": "What metformin dose was Patient A told to take in September 2026, and why did it change?",
+        "status": "answered",
+        "answer": "In September 2026, Patient A was instructed to take metformin 500\u202fmg twice daily [note_patient_a_september#3] because his eGFR had declined (lower eGFR) [note_patient_a_september#2].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_a_september#3",
+            "quote": "Reduce metformin to 500 mg twice daily because of lower eGFR."
+          },
+          {
+            "chunk_id": "note_patient_a_september#2",
+            "quote": "eGFR is 38 today and was 40 in June 2026."
+          }
+        ],
+        "icd10_codes": [],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": false,
+        "review_reasons": [],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 3,
+          "input_tokens": 3441,
+          "output_tokens": 888,
+          "cost_usd": 0.001766,
+          "latency_seconds": 2.01,
+          "repairs": 1,
+          "best_similarity": 0.756
+        }
+      }
+    },
+    {
+      "id": "holdout_refuse_missing",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What is Patient C's blood pressure?",
+        "status": "refused",
+        "answer": "I cannot answer the question based on the provided information.",
+        "citations": [],
+        "icd10_codes": [],
+        "confidence": "low",
+        "missing_information": [
+          "Blood pressure reading not documented in the provided notes."
+        ],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Status is 'refused'.",
+          "Confidence is low.",
+          "Some information is missing."
+        ],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 2,
+          "input_tokens": 1727,
+          "output_tokens": 302,
+          "cost_usd": 0.000784,
+          "latency_seconds": 1.21,
+          "repairs": 0,
+          "best_similarity": 0.746
+        }
+      }
+    }
+  ]
+}

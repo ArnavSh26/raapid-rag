@@ -29,7 +29,10 @@ def clean(text):
 def parse_answer(raw):
     """Turn the LLM's text into a checked object. Raises ValidationError if it is wrong."""
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip())
-    return ModelAnswer.model_validate_json(text)
+    answer = ModelAnswer.model_validate_json(text)
+    # Some models write citations with these special brackets. Same meaning, so just convert.
+    answer.answer = answer.answer.replace("\u3010", "[").replace("\u3011", "]")
+    return answer
 
 
 def grounding_problems(answer, chunks, tool_calls):
@@ -42,7 +45,9 @@ def grounding_problems(answer, chunks, tool_calls):
         elif len(clean(c.quote)) < 8 or clean(c.quote) not in clean(by_id[c.chunk_id].text):
             problems.append(f"The quote for {c.chunk_id} is not an exact copy of its text.")
 
-    inline = set(re.findall(r"\[([\w-]+#\d+)\]", answer.answer))
+    # Accepts [note#1] and also [note#1, note#2].
+    inline = {i for group in re.findall(r"\[([^\]]*)\]", answer.answer)
+              for i in re.findall(r"[\w-]+#\d+", group)}
     cited = {c.chunk_id for c in answer.citations}
     if answer.status == "refused":
         if answer.icd10_codes:
@@ -63,6 +68,8 @@ def grounding_problems(answer, chunks, tool_calls):
     for code in set(re.findall(r"\b[A-Z]\d{2}\.\d{1,4}\b", answer.answer)):
         if code not in from_tool and code not in context:
             problems.append(f"Code {code} in the answer text did not come from the lookup tool.")
+        elif code in from_tool and not answer.icd10_codes and answer.status != "refused":
+            problems.append(f"Code {code} is in the answer text but icd10_codes is empty.")
     return problems
 
 
@@ -71,7 +78,7 @@ class Service:
         self.retriever = retriever or Retriever(load_chunks())
         self.llm = llm or LLM()
 
-    def ask(self, question, prompt_version="v2", simulate=""):
+    def ask(self, question, prompt_version="v3", simulate=""):
         start = time.perf_counter()
         self.llm.start_question()
         question = redact(question.strip())
@@ -150,7 +157,8 @@ class Service:
                     item.description = names[item.code]
                 return answer
             state.setdefault("problems", []).extend(problems)
-            print("  Repair needed:", problems, file=sys.stderr)
+            if config.DEBUG:
+                print("  Repair needed:", problems, "\n    Rejected reply:", raw[:300], file=sys.stderr)
             # Repair: show the model its own reply and exactly what was wrong with it.
             messages = first + [
                 {"role": "assistant", "content": raw or "(no valid reply)"},

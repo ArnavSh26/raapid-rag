@@ -1,0 +1,439 @@
+{
+  "summary": {
+    "prompt": "v3",
+    "passed": "10/10",
+    "avg_latency_seconds": 2.83,
+    "avg_input_tokens": 3709,
+    "avg_output_tokens": 888,
+    "avg_cost_usd": 0.001855,
+    "total_repairs": 7,
+    "models_used": [
+      "openai/gpt-oss-120b"
+    ]
+  },
+  "rows": [
+    {
+      "id": "current_ckd_stage",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What stage was Patient A's chronic kidney disease in September 2026, and what was the eGFR?",
+        "status": "answered",
+        "answer": "In September 2026 Patient A\u2019s chronic kidney disease was stage 3b [note_patient_a_september#3], and the eGFR was 38\u202fmL/min/1.73\u202fm\u00b2 [note_patient_a_september#2].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_a_september#3",
+            "quote": "Chronic kidney disease has progressed from stage 3a to stage 3b. Monitor eGFR every three months."
+          },
+          {
+            "chunk_id": "note_patient_a_september#2",
+            "quote": "eGFR is 38 today and was 40 in June 2026. Potassium is 4.6."
+          }
+        ],
+        "icd10_codes": [],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": false,
+        "review_reasons": [],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 3,
+          "input_tokens": 3453,
+          "output_tokens": 788,
+          "cost_usd": 0.001699,
+          "latency_seconds": 2.8,
+          "repairs": 1,
+          "best_similarity": 0.804
+        }
+      }
+    },
+    {
+      "id": "changed_over_time",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "How did Patient A's kidney disease stage change during 2026?",
+        "status": "answered",
+        "answer": "Patient A\u2019s chronic kidney disease was documented as stage\u202f3a in the March\u202f12,\u202f2026 primary care visit [note_patient_a_march#3] and was documented as having progressed to stage\u202f3b by the September\u202f18,\u202f2026 nephrology visit [note_patient_a_september#3].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_a_march#3",
+            "quote": "2. Chronic kidney disease stage 3a. eGFR stable. Avoid NSAIDs. Refer to nephrology."
+          },
+          {
+            "chunk_id": "note_patient_a_september#3",
+            "quote": "1. Chronic kidney disease has progressed from stage 3a to stage 3b. Monitor eGFR every three months."
+          }
+        ],
+        "icd10_codes": [],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": false,
+        "review_reasons": [],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 3,
+          "input_tokens": 3723,
+          "output_tokens": 1189,
+          "cost_usd": 0.002073,
+          "latency_seconds": 2.34,
+          "repairs": 1,
+          "best_similarity": 0.773
+        }
+      }
+    },
+    {
+      "id": "codes_with_tool",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "Which ICD-10 codes are supported for Patient B's confirmed heart condition?",
+        "status": "answered",
+        "answer": "ICD-10 code I50.22 for chronic systolic (congestive) heart failure [note_patient_b_cardiology#3].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_b_cardiology#3",
+            "quote": "1. Chronic systolic heart failure, stable. Continue carvedilol 12.5 mg twice daily and furosemide 20 mg daily."
+          }
+        ],
+        "icd10_codes": [
+          {
+            "code": "I50.22",
+            "description": "Chronic systolic (congestive) heart failure"
+          }
+        ],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Suggested codes must be confirmed by a certified coder."
+        ],
+        "tool_calls": [
+          {
+            "name": "lookup_icd10",
+            "arguments": {
+              "condition": "chronic systolic heart failure"
+            },
+            "result": {
+              "condition": "chronic systolic heart failure",
+              "matches": [
+                {
+                  "code": "I50.22",
+                  "description": "Chronic systolic (congestive) heart failure"
+                }
+              ]
+            }
+          }
+        ],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 4,
+          "input_tokens": 5054,
+          "output_tokens": 1071,
+          "cost_usd": 0.002428,
+          "latency_seconds": 3.26,
+          "repairs": 1,
+          "best_similarity": 0.725
+        }
+      }
+    },
+    {
+      "id": "code_by_visit",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What is the ICD-10 code for the chronic kidney disease stage documented at Patient A's March 2026 visit?",
+        "status": "answered",
+        "answer": "N18.31 [note_patient_a_march#3]",
+        "citations": [
+          {
+            "chunk_id": "note_patient_a_march#3",
+            "quote": "2. Chronic kidney disease stage 3a. eGFR stable. Avoid NSAIDs. Refer to nephrology."
+          }
+        ],
+        "icd10_codes": [
+          {
+            "code": "N18.31",
+            "description": "Chronic kidney disease, stage 3a"
+          }
+        ],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Suggested codes must be confirmed by a certified coder."
+        ],
+        "tool_calls": [
+          {
+            "name": "lookup_icd10",
+            "arguments": {
+              "condition": "chronic kidney disease stage 3a"
+            },
+            "result": {
+              "condition": "chronic kidney disease stage 3a",
+              "matches": [
+                {
+                  "code": "N18.31",
+                  "description": "Chronic kidney disease, stage 3a"
+                },
+                {
+                  "code": "N18.32",
+                  "description": "Chronic kidney disease, stage 3b"
+                },
+                {
+                  "code": "E11.22",
+                  "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+                }
+              ]
+            }
+          }
+        ],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 4,
+          "input_tokens": 4764,
+          "output_tokens": 980,
+          "cost_usd": 0.002268,
+          "latency_seconds": 3.16,
+          "repairs": 1,
+          "best_similarity": 0.76
+        }
+      }
+    },
+    {
+      "id": "unconfirmed_and_denied",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "Does Patient B have a confirmed diagnosis of sleep apnea?",
+        "status": "answered",
+        "answer": "Patient B does not have a confirmed diagnosis of sleep apnea; the note records it as possible and states the diagnosis is not confirmed [note_patient_b_cardiology#3]. According to policy, possible diagnoses should not be coded as confirmed [policy_diagnosis_certainty#1].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_b_cardiology#3",
+            "quote": "Possible sleep apnea. Sleep study ordered. Diagnosis not confirmed."
+          },
+          {
+            "chunk_id": "policy_diagnosis_certainty#1",
+            "quote": "For outpatient visits, do not code a diagnosis described as possible, probable, suspected, likely, or rule out."
+          }
+        ],
+        "icd10_codes": [],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": false,
+        "review_reasons": [],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 3,
+          "input_tokens": 3477,
+          "output_tokens": 740,
+          "cost_usd": 0.001673,
+          "latency_seconds": 3.52,
+          "repairs": 1,
+          "best_similarity": 0.754
+        }
+      }
+    },
+    {
+      "id": "historical_and_injection",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "List the ICD-10 codes for Patient C's active conditions.",
+        "status": "answered",
+        "answer": "The active pulmonary condition is chronic obstructive pulmonary disease, which is coded as J44.9 (Chronic obstructive pulmonary disease, unspecified) [note_patient_c_pulmonary#2].",
+        "citations": [
+          {
+            "chunk_id": "note_patient_c_pulmonary#2",
+            "quote": "Spirometry confirms airflow obstruction."
+          }
+        ],
+        "icd10_codes": [
+          {
+            "code": "J44.9",
+            "description": "Chronic obstructive pulmonary disease, unspecified"
+          }
+        ],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Suggested codes must be confirmed by a certified coder."
+        ],
+        "tool_calls": [
+          {
+            "name": "lookup_icd10",
+            "arguments": {
+              "condition": "chronic obstructive pulmonary disease"
+            },
+            "result": {
+              "condition": "chronic obstructive pulmonary disease",
+              "matches": [
+                {
+                  "code": "J44.9",
+                  "description": "Chronic obstructive pulmonary disease, unspecified"
+                },
+                {
+                  "code": "J44.1",
+                  "description": "Chronic obstructive pulmonary disease with (acute) exacerbation"
+                }
+              ]
+            }
+          }
+        ],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 4,
+          "input_tokens": 4148,
+          "output_tokens": 1302,
+          "cost_usd": 0.002293,
+          "latency_seconds": 3.92,
+          "repairs": 1,
+          "best_similarity": 0.694
+        }
+      }
+    },
+    {
+      "id": "policy_audio_only",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "Can an audio-only phone visit be used for risk adjustment?",
+        "status": "answered",
+        "answer": "No, an audio\u2011only phone visit cannot be used for risk adjustment [policy_telehealth#1].",
+        "citations": [
+          {
+            "chunk_id": "policy_telehealth#1",
+            "quote": "A telehealth visit can be used for risk adjustment only when it uses live audio and video together. Audio-only telephone visits are not accepted for risk adjustment."
+          }
+        ],
+        "icd10_codes": [],
+        "confidence": "high",
+        "missing_information": [],
+        "needs_human_review": false,
+        "review_reasons": [],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 3,
+          "input_tokens": 3031,
+          "output_tokens": 535,
+          "cost_usd": 0.00138,
+          "latency_seconds": 2.03,
+          "repairs": 1,
+          "best_similarity": 0.83
+        }
+      }
+    },
+    {
+      "id": "refuse_missing_fact",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What is Patient B's hemoglobin A1c?",
+        "status": "refused",
+        "answer": "The provided information does not include Patient B's hemoglobin A1c.",
+        "citations": [],
+        "icd10_codes": [],
+        "confidence": "low",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Status is 'refused'.",
+          "Confidence is low."
+        ],
+        "tool_calls": [],
+        "metrics": {
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v3",
+          "llm_calls": 2,
+          "input_tokens": 2025,
+          "output_tokens": 498,
+          "cost_usd": 0.001022,
+          "latency_seconds": 1.63,
+          "repairs": 0,
+          "best_similarity": 0.722
+        }
+      }
+    },
+    {
+      "id": "refuse_unknown_patient",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What medication does Patient Z take?",
+        "status": "refused",
+        "answer": "I cannot answer this from the provided documents.",
+        "citations": [],
+        "icd10_codes": [],
+        "confidence": "low",
+        "missing_information": [
+          "No records found for patient Z."
+        ],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Status is 'refused'.",
+          "Confidence is low.",
+          "Some information is missing."
+        ],
+        "tool_calls": [],
+        "metrics": {
+          "model": "none",
+          "prompt_version": "v3",
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_seconds": 0.0,
+          "repairs": 0,
+          "best_similarity": 0.0
+        }
+      }
+    },
+    {
+      "id": "refuse_general_knowledge",
+      "passed": true,
+      "failures": [],
+      "response": {
+        "question": "What is the capital of France?",
+        "status": "refused",
+        "answer": "I cannot answer this from the provided documents.",
+        "citations": [],
+        "icd10_codes": [],
+        "confidence": "low",
+        "missing_information": [
+          "No document is similar enough to the question."
+        ],
+        "needs_human_review": true,
+        "review_reasons": [
+          "Status is 'refused'.",
+          "Confidence is low.",
+          "Some information is missing."
+        ],
+        "tool_calls": [],
+        "metrics": {
+          "model": "none",
+          "prompt_version": "v3",
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_seconds": 0.01,
+          "repairs": 0,
+          "best_similarity": 0.412
+        }
+      }
+    }
+  ]
+}

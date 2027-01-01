@@ -33,7 +33,8 @@ python test_offline.py                 # our code, with a fake LLM: no key neede
 python evaluate.py --retrieval-only    # search quality: no key needed
 python ask.py "What stage was Patient A's kidney disease in September 2026?"
 python evaluate.py                     # full scored test
-python evaluate.py --prompt v1         # compare with the old prompt
+python evaluate.py --prompt v1         # compare with an old prompt
+python evaluate.py --holdout           # 3 questions not used to improve the prompt
 ```
 
 (Use the `.venv` python shown above.) Failure demos: add `--simulate tool_timeout` or
@@ -49,8 +50,8 @@ python evaluate.py --prompt v1         # compare with the old prompt
 | `retriever.py` | Finds relevant chunks; never mixes patients |
 | `tools.py` | Mock ICD-10 lookup, with a timeout |
 | `schema.py` | The required JSON shape |
-| `prompts.py` | Prompt v1, v2, and why it changed |
+| `prompts.py` | Prompt v1, v2, v3, and why each changed |
 | `llm.py` | Calls the model; retries and backup model |
 | `service.py` | Joins all steps and checks the answer |
-| `evaluate.py`, `eval/questions.json` | 10 scored test questions |
+| `evaluate.py`, `eval/` | 10 scored questions, 3 held-out questions, results |
 | `test_offline.py` | Failure tests |

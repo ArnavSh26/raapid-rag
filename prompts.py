@@ -1,4 +1,4 @@
-"""All prompts. V1 is kept so we can show what changed and compare scores."""
+"""All prompts. Old versions are kept so we can show what changed and compare scores."""
 
 ANSWER_V1 = """You answer questions about clinical and policy documents.
 Use only the provided context. Cite the chunk id in square brackets after each fact.
@@ -43,7 +43,19 @@ Confidence
 
 Return only the JSON object."""
 
-ANSWER_PROMPTS = {"v1": ANSWER_V1, "v2": ANSWER_V2}
+# What changed from V2 to V3, after the first real evaluation (V2 scored 8/10):
+#  1. Patient C got J44.9 AND J44.1 (flare-up), although the note says "no current flare-up".
+#     The tool returns candidates, so V3 says to choose the one that matches the note.
+#  2. A March visit code went missing after the model cited "tool_results" as a source.
+#     V3 says tool results are not chunks, and codes belong in "icd10_codes".
+ANSWER_V3 = ANSWER_V2.replace("""- If the question does not ask for codes,""",
+"""- The tool returns candidate codes. Choose the ONE code per condition whose full description
+  matches the note. Leave out candidates that add a detail the note denies or does not state.
+- When you give a code, put it in "icd10_codes" and cite the note that supports the diagnosis.
+  Tool results are not chunks, so never cite them.
+- If the question does not ask for codes,""")
+
+ANSWER_PROMPTS = {"v1": ANSWER_V1, "v2": ANSWER_V2, "v3": ANSWER_V3}
 
 TOOL_PROMPT = """Decide whether an ICD-10 code lookup is needed to answer the question.
 - If the question asks for codes, call lookup_icd10 once for each relevant diagnosis that the

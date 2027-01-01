@@ -1,0 +1,5 @@
+[
+  {"id": "holdout_diabetes_code", "question": "What ICD-10 code fits the type of diabetes documented for Patient A in March 2026?", "status": ["answered", "partial"], "sources": ["note_patient_a_march"], "codes": ["E11.22"], "tool": true},
+  {"id": "holdout_metformin_change", "question": "What metformin dose was Patient A told to take in September 2026, and why did it change?", "status": ["answered"], "sources": ["note_patient_a_september"], "must_include": ["500 mg", "egfr"]},
+  {"id": "holdout_refuse_missing", "question": "What is Patient C's blood pressure?", "status": ["refused"]}
+]

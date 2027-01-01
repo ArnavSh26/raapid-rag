@@ -30,6 +30,7 @@ MAX_LLM_ATTEMPTS = 3      # tries per model when rate-limited or offline
 MAX_TOOL_ROUNDS = 2       # the model may look up codes at most twice
 MAX_ANSWER_ATTEMPTS = 3   # 1 normal try + 2 repairs
 TOOL_TIMEOUT_SECONDS = 3
+DEBUG = True              # print rejected answers; set to False before using real patient data
 
 # US dollars per 1 million tokens (input, output). Groq prices, checked Jan 2027.
 PRICES = {
