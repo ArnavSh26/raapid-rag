@@ -21,8 +21,8 @@ ANSWER_FORMAT = {"type": "json_schema",
 
 
 def clean(text):
-    """Ignore differences in spacing, capitals and curly quotes when comparing text."""
-    text = text.replace("\u2019", "'").replace("\u2011", "-").replace("\u202f", " ")
+    """Ignore differences in spacing, capitals, curly quotes and special hyphens."""
+    text = text.replace("\u2019", "'").replace("\u2011", "-")
     return " ".join(text.lower().split())
 
 
@@ -35,7 +35,21 @@ def parse_answer(raw):
     return answer
 
 
-def grounding_problems(answer, chunks, tool_calls):
+def find_ids(text):
+    """Chunk ids written inside square brackets: [note#1] or [note#1, note#2]."""
+    return {i for group in re.findall(r"\[([^\]]*)\]", text)
+            for i in re.findall(r"[\w-]+#\d+", group)}
+
+
+def find_numbers(text):
+    """All numbers in a text, ignoring chunk ids, ICD codes and the name 'ICD-10'."""
+    text = re.sub(r"\[[^\]]*#\d+[^\]]*\]", " ", text.replace("\u2011", "-"))
+    text = re.sub(r"ICD-10|\b[A-Z]\d{2}(\.\d{1,4})?\b", " ", text)
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)            # 1,000 -> 1000
+    return {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+
+
+def grounding_problems(answer, chunks, tool_calls, question=""):
     """Valid JSON can still be untrue, so compare every claim of evidence with the source."""
     problems = []
     by_id = {c.id: c for c in chunks}
@@ -45,9 +59,7 @@ def grounding_problems(answer, chunks, tool_calls):
         elif len(clean(c.quote)) < 8 or clean(c.quote) not in clean(by_id[c.chunk_id].text):
             problems.append(f"The quote for {c.chunk_id} is not an exact copy of its text.")
 
-    # Accepts [note#1] and also [note#1, note#2].
-    inline = {i for group in re.findall(r"\[([^\]]*)\]", answer.answer)
-              for i in re.findall(r"[\w-]+#\d+", group)}
+    inline = find_ids(answer.answer)
     cited = {c.chunk_id for c in answer.citations}
     if answer.status == "refused":
         if answer.icd10_codes:
@@ -55,8 +67,6 @@ def grounding_problems(answer, chunks, tool_calls):
     else:
         if not cited:
             problems.append("The answer has no citations.")
-        if not inline:
-            problems.append("Put chunk ids in square brackets inside the answer text.")
         if inline - cited:
             problems.append(f"These ids are in the answer but not in citations: {inline - cited}")
 
@@ -65,6 +75,10 @@ def grounding_problems(answer, chunks, tool_calls):
         if item.code not in from_tool:
             problems.append(f"Code {item.code} did not come from the lookup tool.")
     context = " ".join(c.text for c in chunks)
+    # A wrong dose or lab value is dangerous, so every number must exist in the sources.
+    extra = find_numbers(answer.answer) - find_numbers(context) - find_numbers(question)
+    if extra:
+        problems.append(f"These numbers are not in the context, remove them: {sorted(extra)}")
     for code in set(re.findall(r"\b[A-Z]\d{2}\.\d{1,4}\b", answer.answer)):
         if code not in from_tool and code not in context:
             problems.append(f"Code {code} in the answer text did not come from the lookup tool.")
@@ -144,7 +158,7 @@ class Service:
                 if simulate == "bad_json" and attempt == 0:
                     raw = raw[:len(raw) // 2]                # pretend the reply was cut off
                 answer = parse_answer(raw)
-                problems = grounding_problems(answer, chunks, state["tools"])
+                problems = grounding_problems(answer, chunks, state["tools"], question)
             except BadModelOutput as e:
                 problems = [str(e)]
             except ValidationError as e:
@@ -153,6 +167,11 @@ class Service:
             if not problems:
                 names = {m["code"]: m["description"] for t in state["tools"]
                          for m in t["result"].get("matches", [])}
+                # The model often forgets to repeat its citations inside the answer text.
+                # They are already checked, so add them here instead of paying for a retry.
+                if answer.citations and not find_ids(answer.answer):
+                    ids = dict.fromkeys(c.chunk_id for c in answer.citations)
+                    answer.answer += f" [{', '.join(ids)}]"
                 for item in answer.icd10_codes:      # use the tool's wording, not the LLM's
                     item.description = names[item.code]
                 return answer

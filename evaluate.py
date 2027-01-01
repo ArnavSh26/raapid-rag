@@ -13,12 +13,15 @@ import time
 import config
 from chunker import load_chunks
 from retriever import Retriever
+from schema import ServiceResponse
+from service import Service, clean
 
 
 def check(q, r):
     """Return a list of failures. An empty list means the question passed."""
     fails = []
-    text = r.answer.lower()
+    # The model sometimes writes special spaces and hyphens that look normal but do not match.
+    text = clean(r.answer)
     if r.status not in q["status"]:
         fails.append(f"status was {r.status}, expected {q['status']}")
     cited = {c.chunk_id.split("#")[0] for c in r.citations}
@@ -58,6 +61,11 @@ def test_retrieval(questions, retriever):
     print(f"\nCorrect document found in top {config.TOP_K}: {found}/{total}")
 
 
+def result_file(args):
+    name = f"results_{args.prompt}{'_holdout' if args.holdout else ''}.json"
+    return config.EVAL_FILE.parent / name
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -65,16 +73,26 @@ def main():
     parser.add_argument("--retrieval-only", action="store_true")
     parser.add_argument("--prompt", choices=["v1", "v2", "v3"], default="v3")
     parser.add_argument("--holdout", action="store_true")
+    parser.add_argument("--rescore", action="store_true",
+                        help="grade saved answers again, without calling the LLM")
     parser.add_argument("--pause", type=float, default=25,
                         help="seconds between questions, to stay under the free rate limit")
     args = parser.parse_args()
     file = config.EVAL_FILE.with_name("holdout.json") if args.holdout else config.EVAL_FILE
     questions = json.loads(file.read_text(encoding="utf-8"))
+    if args.rescore:
+        saved = json.loads(result_file(args).read_text(encoding="utf-8"))
+        for q, row in zip(questions, saved["rows"]):
+            r = ServiceResponse(**row["response"])
+            fails = check(q, r)
+            print(f"{'PASS' if not fails else 'FAIL'}  {q['id']:26} {'; '.join(fails)}")
+            if not row["passed"]:
+                print(f"      (failed before) Answer: {r.answer}")
+        return None
     retriever = Retriever(load_chunks())
     if args.retrieval_only:
         return test_retrieval(questions, retriever)
 
-    from service import Service
     service, rows = Service(retriever), []
     for n, q in enumerate(questions):
         r = service.ask(q["question"], args.prompt)
@@ -94,11 +112,12 @@ def main():
         "avg_input_tokens": round(sum(x["input_tokens"] for x in m) / n),
         "avg_output_tokens": round(sum(x["output_tokens"] for x in m) / n),
         "avg_cost_usd": round(sum(x["cost_usd"] for x in m) / n, 6),
+        "total_llm_calls": sum(x["llm_calls"] for x in m),
         "total_repairs": sum(x["repairs"] for x in m),
         "models_used": sorted({x["model"] for x in m}),
     }
     print("\n" + json.dumps(summary, indent=2))
-    out = config.EVAL_FILE.parent / f"results_{args.prompt}{'_holdout' if args.holdout else ''}.json"
+    out = result_file(args)
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2), encoding="utf-8")
     print(f"Saved {out}")
 

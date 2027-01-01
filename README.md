@@ -3,6 +3,8 @@
 Answers questions using only a small set of clinical notes and policies. Every answer is JSON
 with exact source quotes, and a human-review flag. All documents are synthetic.
 
+**Read next:** [Project note](PROJECT_NOTE.md) | [Task 2 answers](TASK2_ANSWERS.md)
+
 ## How one question flows
 
 ```

@@ -141,6 +141,17 @@ def test_code_missing_from_list_is_repaired():
     assert r.metrics.repairs == 1 and r.icd10_codes
 
 
+def test_missing_inline_ids_are_added_without_retry():
+    r, _ = run(text("NO_TOOL"), answer(answer="Chronic systolic heart failure."))
+    assert r.answer.endswith("[note_patient_b_cardiology#3]") and r.metrics.repairs == 0
+
+
+def test_invented_number_is_rejected():
+    ok = "Carvedilol 12.5\u202fmg twice daily; ICD\u201110 note of May 6, 2026."
+    r, _ = run(text("NO_TOOL"), answer(answer=ok.replace("12.5", "25")), answer(answer=ok))
+    assert r.metrics.repairs == 1 and "12.5" in r.answer
+
+
 def test_unexpected_field_is_rejected():
     r, _ = run(text("NO_TOOL"), answer(extra_field="surprise"), answer())
     assert r.metrics.repairs == 1
