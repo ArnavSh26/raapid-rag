@@ -19,6 +19,14 @@ def tokenize(text):
     return [w for w in re.findall(r"[a-z0-9.]+", text.lower()) if w not in STOPWORDS]
 
 
+def find_patients(question):
+    """Patient letters in a question: "Patient A", "patient b", "Patients A, B and C".
+    A lowercase "a" is ignored, because "is the patient a smoker" is not Patient A."""
+    groups = re.findall(r"\b[Pp]atients? ([A-Zb-z]\b(?:(?:\s*,\s*|\s+)(?:(?:and|or|&)\s+)?"
+                        r"(?:[Pp]atient )?[A-Z]\b)*)", question)
+    return {p.upper() for g in groups for p in re.findall(r"\b[A-Za-z]\b", g)}
+
+
 class Embedder:
     """Turns text into a list of numbers. Similar meanings give similar numbers."""
 
@@ -48,9 +56,7 @@ class Retriever:
     def search(self, question, top_k=TOP_K):
         """Return (chunks, best_similarity, reason). Empty chunks means: refuse."""
         # Safety filter: never mix patients. Policies (patient == "") are always allowed.
-        # A lowercase "a" is ignored, because "is the patient a smoker" is not Patient A.
-        found = re.findall(r"\b[Pp]atients? ([A-Zb-z])\b", question)
-        asked = {p.upper() for p in found}
+        asked = find_patients(question)
         unknown = asked - {c.patient for c in self.chunks}
         if unknown:
             return [], 0.0, f"No records found for patient {', '.join(sorted(unknown))}."
@@ -70,4 +76,9 @@ class Retriever:
                 if values[i] > 0:
                     scores[i] += 1 / (60 + rank)
         top = sorted(allowed, key=lambda i: -scores[i])[:top_k]
+        if len(asked) > 1:       # comparing patients: make sure each one has evidence
+            first = [i for p in sorted(asked)
+                     for i in sorted((i for i in allowed if self.chunks[i].patient == p),
+                                     key=lambda i: -scores[i])[:2]]
+            top = list(dict.fromkeys(first + top))[:max(top_k, len(first))]
         return [self.chunks[i] for i in top], best, ""

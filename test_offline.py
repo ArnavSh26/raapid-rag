@@ -200,6 +200,19 @@ def test_lowercase_patient_ids():
         assert {c.patient for c in chunks} == expected, question
 
 
+def test_two_patients_can_be_compared():
+    for question in ("Compare the diagnoses of Patients A and B", "Is Patient A or Patient B sicker?"):
+        chunks, _, _ = RETRIEVER.search(question)
+        assert {"A", "B"} <= {c.patient for c in chunks} <= {"A", "B", ""}, question
+    chunks, _, reason = RETRIEVER.search("Compare Patient A, B and Z")
+    assert not chunks and "Z" in reason
+
+
+def test_invented_gender_is_rejected():
+    r, _ = run(text("NO_TOOL"), answer(answer="His chronic systolic heart failure is stable."), answer())
+    assert r.metrics.repairs == 1
+
+
 def test_identifiers_are_removed():
     assert "100200" not in redact("MRN: 100200") and "1958" not in redact("DOB: 04/11/1958")
     assert not any("555-010" in c.text or "100200" in c.text for c in CHUNKS)

@@ -58,7 +58,7 @@ My Task 1 flow: search, optional ICD-10 lookup, JSON answer, code checks, human-
 **I would not deploy it as-is for real users or real data.** It has only 13 test questions, a 10-code mock table, basic identifier removal, no login, and no BAA with the LLM provider. A demo with synthetic data is fine tomorrow.
 
 **How I would deploy that demo:**
-- **Hosting:** Put the service behind a small API in a container, in RAAPID's private cloud.
+- **Hosting:** Package the existing API (`api.py`) in a container, in RAAPID's private cloud.
 - **Access:** Company single sign-on, a small list of users, and API keys in a secrets manager.
 - **Monitoring:** Track errors, refusals, repairs, response time and cost, with no patient text in logs.
 - **Rollback:** Version the code, prompt and model together. Keep the previous version ready, plus a switch that turns the AI off.

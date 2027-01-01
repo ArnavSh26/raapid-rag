@@ -14,6 +14,7 @@ question -> remove identifiers -> search -> nothing relevant? refuse, no LLM cal
 
 - **Chunking:** Documents are split at headings, because each section covers one topic. Sections over 120 words become windows with a 25-word overlap, so a fact on a boundary is not lost. Each chunk starts with the document title, so it always says which patient it describes. A document of any length becomes small chunks and only the best 5 reach the LLM, so the context window is not exceeded.
 - **Search:** Embeddings (`bge-small-en-v1.5`, run locally) find similar meaning. BM25 finds exact words such as drug names. Reciprocal Rank Fusion combines both rankings.
+- **Interface:** A web page and API (`api.py`), and a command line (`ask.py`).
 - **Model:** `gpt-oss-120b` on Groq, with `gpt-oss-20b` as a backup.
 
 ## Prompt and reasoning design
@@ -28,7 +29,7 @@ The LLM works in two steps. First it decides whether a code lookup is needed. Th
 ## Grounding and guardrails
 
 - Every quote must match its chunk word for word, apart from spacing and capitals.
-- Every ICD-10 code must come from the lookup tool. Every number must appear in the sources or the question.
+- Every ICD-10 code must come from the lookup tool. Every number must appear in the sources or the question. A gender the notes do not state is rejected.
 - If a question names a patient, other patients' notes are removed before search.
 - A similarity below 0.55 causes a refusal without calling the LLM.
 - One test document contains a hidden instruction to approve every diagnosis. The model did not follow it.
@@ -48,8 +49,8 @@ The LLM works in two steps. First it decides whether a code lookup is needed. Th
 
 - Search found the correct document for 7 of 7 answerable questions.
 - The held-out failure was a grader error. The answer correctly said "500 mg", but used a special space that my text match did not recognise.
-- All 7 repairs in each V3 run had one cause: the model did not repeat its citations inside the answer text. My code now adds them from the checked citations. I spot-checked this on one live question (2 calls, 0 repairs, 1.63 s, $0.0010), but have not rerun the full set since.
-- 21 offline tests use a fake LLM to check the failure handling.
+- All 7 repairs in each V3 run had one cause: the model did not repeat its citations inside the answer text. My code now adds them from the checked citations. I spot-checked this on one live question (2 calls, 0 repairs, 1.63 s, $0.0010), but have not rerun the full set since, because of the free daily limit.
+- 23 offline tests use a fake LLM to check the failure handling.
 
 ## Cost and scale
 
@@ -58,8 +59,8 @@ At about $0.0019 per question, 5,000 questions a day would cost about $9.50 a da
 ## Known limitations
 
 - The test set is small, and V3 was improved using the same 10 questions. The scores show that the design works, not that it is clinically accurate.
-- The checks cover quotes, codes and numbers, but not every word. One answer said "his eGFR", although the note never states the patient's gender.
-- Patient names are read from the question text. "Patients A and B" together is not supported.
+- The checks cover quotes, codes, numbers and gender, but other unsupported words could still pass. I added the gender check after an answer said "his eGFR", which the note does not support.
+- Patient letters are read from the question text, which would not work for real names.
 - The ICD-10 table has only 10 codes. The 0.55 cutoff was tested on one off-topic question.
 
 ## Productionizing inside RAAPID

@@ -60,6 +60,15 @@ def test_retrieval(questions, retriever):
         print(f"{best:10.3f}  {result:8}  {q['question']}")
     print(f"\nCorrect document found in top {config.TOP_K}: {found}/{total}")
 
+    off_topic = json.loads(config.EVAL_FILE.with_name("off_topic.json").read_text(encoding="utf-8"))
+    print(f"\nOff-topic questions (should score below {config.MIN_SIMILARITY}):")
+    blocked = 0
+    for question in off_topic:
+        chunks, best, _ = retriever.search(question)
+        blocked += not chunks
+        print(f"{best:10.3f}  {'blocked' if not chunks else 'to LLM':8}  {question}")
+    print(f"\nBlocked before the LLM: {blocked}/{len(off_topic)}")
+
 
 def result_file(args):
     name = f"results_{args.prompt}{'_holdout' if args.holdout else ''}.json"

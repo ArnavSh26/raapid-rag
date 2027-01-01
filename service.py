@@ -77,6 +77,12 @@ def grounding_problems(answer, chunks, tool_calls, question=""):
     context = " ".join(c.text for c in chunks)
     # A wrong dose or lab value is dangerous, so every number must exist in the sources.
     extra = find_numbers(answer.answer) - find_numbers(context) - find_numbers(question)
+    words = set(re.findall(r"[a-z]+", clean(answer.answer)))
+    pronouns = (words & {"he", "she", "his", "her", "him", "hers"}) - set(
+        re.findall(r"[a-z]+", clean(context)))
+    if pronouns:
+        problems.append(f"The context does not state the patient's gender. Write 'the patient' "
+                        f"instead of {sorted(pronouns)}.")
     if extra:
         problems.append(f"These numbers are not in the context, remove them: {sorted(extra)}")
     for code in set(re.findall(r"\b[A-Z]\d{2}\.\d{1,4}\b", answer.answer)):

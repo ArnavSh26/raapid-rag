@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical Document Q&amp;A</title>
+<style>
+:root{--ink:#17252b;--soft:#56676e;--line:#cfd9dc;--bg:#eef3f4;--card:#fff;--main:#0b5563;
+--ok:#17693f;--okbg:#e2f3e9;--warn:#854d00;--warnbg:#fff0d2;--bad:#9b2525;--badbg:#fbe5e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,"Ubuntu",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 20px 60px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}
+p{margin:0}.soft{color:var(--soft)}
+form{display:flex;gap:10px;margin:22px 0 12px}
+input[type=text]{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid #8fa1a7;border-radius:6px;background:#fff;color:inherit}
+button{font:inherit;cursor:pointer;border-radius:6px}
+#go{background:var(--main);color:#fff;border:0;padding:12px 26px;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px}
+.examples button{background:#fff;border:1px solid var(--line);padding:10px 12px;text-align:left;color:var(--ink);font-size:15px;display:flex;flex-direction:column;justify-content:flex-start}
+.examples button:hover{border-color:var(--main)}.examples b{display:block;color:var(--main)}
+#note{margin:20px 0 0;min-height:28px;font-weight:600}
+#result{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-top:12px}
+#result[hidden]{display:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;min-width:0}
+.wide{grid-column:1/-1}
+.tag{display:inline-block;padding:3px 11px;border-radius:5px;font-weight:600;font-size:15px;margin:0 6px 12px 0}
+.ok{color:var(--ok);background:var(--okbg)}.warn{color:var(--warn);background:var(--warnbg)}.bad{color:var(--bad);background:var(--badbg)}
+#answer{font-size:21px;line-height:1.45;overflow-wrap:anywhere}
+blockquote{margin:0 0 14px;padding:10px 14px;background:#f3f7f8;border-radius:6px;overflow-wrap:anywhere}
+blockquote small{display:block;color:var(--main);font-weight:600;margin-top:4px}
+ul{margin:0;padding-left:20px}li{margin-bottom:4px;overflow-wrap:anywhere}
+.numbers{display:flex;flex-wrap:wrap;gap:8px 34px}.numbers b{display:block;font-size:20px}
+pre{overflow:auto;max-height:420px;font-size:14px;margin:12px 0 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){#result{grid-template-columns:1fr}form{flex-direction:column}}
+</style>
+</head>
+<body><main>
+<h1>Clinical Document Q&amp;A</h1>
+<p class="soft">Answers only from 8 synthetic documents. Every quote, code and number is checked before you see it.</p>
+<form id="form">
+  <input type="text" id="question" aria-label="Question" maxlength="500" placeholder="Ask about Patient A, B or C, or a policy" required minlength="3">
+  <button id="go">Ask</button>
+</form>
+<div class="examples" id="examples"></div>
+<p id="note" role="status"></p>
+<div id="result" hidden>
+  <section><div id="tags"></div><p id="answer"></p></section>
+  <section><h2>Human review</h2><div id="review"></div></section>
+  <section><h2>Evidence: exact quotes</h2><div id="quotes"></div></section>
+  <section><h2>ICD-10 codes and tool calls</h2><div id="codes"></div></section>
+  <section class="wide"><h2>This request</h2><div class="numbers" id="numbers"></div></section>
+  <section class="wide"><details><summary>Show the full validated JSON</summary><pre id="json"></pre></details></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const EXAMPLES = [
+  ["1. Policy question", "Can an audio-only phone visit be used for risk adjustment?", "", "A direct answer with its source quote."],
+  ["2. Code lookup tool", "List the ICD-10 codes for Patient C's active conditions.", "", "The note says no flare-up and past cancer only. Expect one code: J44.9."],
+  ["3. Refusal", "What is Patient B's hemoglobin A1c?", "", "This value is not in the notes, so the service should refuse instead of guessing."],
+  ["4. Unknown patient", "What medication does Patient Z take?", "", "There is no Patient Z, so the service refuses without calling the LLM."],
+  ["5. Tool failure", "Which ICD-10 codes are supported for Patient B's confirmed heart condition?", "tool_timeout", "Simulated failure: the code lookup times out. The service must not guess a code."],
+];
+function add(parent, tag, text, cls) {       // textContent is safe: it never runs HTML
+  const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls;
+  parent.append(e); return e;
+}
+function list(parent, items, empty) {
+  if (!items.length) return add(parent, "p", empty, "soft");
+  const ul = add(parent, "ul", ""); items.forEach(i => add(ul, "li", i));
+}
+EXAMPLES.forEach(([title, q, simulate, note]) => {
+  const b = add($("examples"), "button", ""); b.type = "button";
+  add(b, "b", title); b.append(q);
+  b.onclick = () => { $("question").value = q; ask(q, simulate, note); };
+});
+$("form").onsubmit = e => { e.preventDefault(); ask($("question").value, "", ""); };
+
+async function ask(question, simulate, note) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  $("result").hidden = true;
+  $("note").textContent = "Searching the documents and checking the answer...";
+  try {
+    const reply = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+                                      body: JSON.stringify({question, simulate})});
+    if (!reply.ok) throw new Error("The server returned an error (" + reply.status + ").");
+    show(await reply.json()); $("note").textContent = note;
+  } catch (e) { $("note").textContent = e.message + " Check the terminal where api.py is running."; }
+  buttons.forEach(b => b.disabled = false);
+}
+function show(r) {
+  ["tags", "review", "quotes", "codes", "numbers"].forEach(id => $(id).replaceChildren());
+  const color = {answered: "ok", partial: "warn", refused: "bad", error: "bad"}[r.status];
+  add($("tags"), "span", "Status: " + r.status, "tag " + color);
+  add($("tags"), "span", "Confidence: " + r.confidence, "tag " + {high: "ok", medium: "warn", low: "bad"}[r.confidence]);
+  $("answer").textContent = r.answer;
+
+  add($("review"), "span", r.needs_human_review ? "Review needed" : "No review flag", "tag " + (r.needs_human_review ? "warn" : "ok"));
+  list($("review"), [...r.review_reasons, ...r.missing_information.map(m => "Missing: " + m)], "All automatic checks passed.");
+
+  if (!r.citations.length) add($("quotes"), "p", "No quotes, because no answer was given.", "soft");
+  r.citations.forEach(c => { const q = add($("quotes"), "blockquote", "\u201c" + c.quote + "\u201d"); add(q, "small", c.chunk_id); });
+
+  r.icd10_codes.forEach(c => add($("codes"), "p", c.code + "  " + c.description, "tag ok"));
+  list($("codes"), r.tool_calls.map(t => t.name + "(" + (t.arguments.condition || "") + "): " +
+    (t.result.error || (t.result.matches || []).map(m => m.code).join(", ") || "no match")), "The tool was not needed.");
+
+  const m = r.metrics;
+  [["Time", m.latency_seconds + " s"], ["Cost", "$" + m.cost_usd.toFixed(4)], ["LLM calls", m.llm_calls],
+   ["Repairs", m.repairs], ["Tokens", m.input_tokens + m.output_tokens], ["Search score", m.best_similarity],
+   ["Model", m.model]].forEach(([k, v]) => { const d = add($("numbers"), "div", "", ""); add(d, "span", k, "soft"); add(d, "b", v); });
+  $("json").textContent = JSON.stringify(r, null, 2);
+  $("result").hidden = false;
+}
+</script>
+</body></html>

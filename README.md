@@ -31,6 +31,7 @@ Paste a Groq API key (console.groq.com/keys) into `.env`.
 ## Run
 
 ```
+python api.py                          # web page: open http://127.0.0.1:8000
 python test_offline.py                 # our code, with a fake LLM: no key needed
 python evaluate.py --retrieval-only    # search quality: no key needed
 python ask.py "What stage was Patient A's kidney disease in September 2026?"
@@ -55,5 +56,6 @@ python evaluate.py --holdout           # 3 questions not used to improve the pro
 | `prompts.py` | Prompt v1, v2, v3, and why each changed |
 | `llm.py` | Calls the model; retries and backup model |
 | `service.py` | Joins all steps and checks the answer |
+| `api.py`, `page.html` | Web page and API |
 | `evaluate.py`, `eval/` | 10 scored questions, 3 held-out questions, results |
 | `test_offline.py` | Failure tests |
